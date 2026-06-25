@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}註冊 - 留言板{% endblock %}
+{% block content %}
+<div class="auth-box">
+    <h2>註冊帳號</h2>
+    <form method="post" action="{{ url_for('register') }}" class="auth-form">
+        <label for="username">帳號</label>
+        <input type="text" id="username" name="username" required autofocus placeholder="至少 5 個字元" minlength="5">
+
+        <label for="nickname">暱稱</label>
+        <input type="text" id="nickname" name="nickname" placeholder="顯示名稱（選填）">
+
+        <label for="password">密碼</label>
+        <input type="password" id="password" name="password" required placeholder="至少 6 個字元" minlength="6">
+
+        <label for="password2">確認密碼</label>
+        <input type="password" id="password2" name="password2" required placeholder="再輸入一次密碼">
+
+        <button type="submit">註冊</button>
+    </form>
+    <p class="auth-link">已有帳號？<a href="{{ url_for('login') }}">登入</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}管理員後台{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}{% if cache_bust %}?v={{ cache_bust }}{% endif %}">
+</head>
+<body class="admin-body">
+    <header class="header">
+        <h1><a href="{{ url_for('admin_index') }}">管理員後台</a></h1>
+        <nav class="nav">
+            <a href="{{ url_for('admin_users') }}">使用者管理</a>
+            <a href="{{ url_for('admin_posts') }}">文章管理</a>
+            <a href="{{ url_for('admin_posts_reorder') }}">文章順序</a>
+            <a href="{{ url_for('admin_replies') }}">留言管理</a>
+            <a href="{{ url_for('index') }}">返回留言板</a>
+            <span class="user-name">{{ session.get('nickname') or session.get('username') }}</span>
+            <a href="{{ url_for('logout') }}">登出</a>
+        </nav>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <ul class="flash-toast-container" role="status" aria-live="polite">
+                {% for category, msg in messages %}
+                    <li class="flash flash-toast {{ category }}">{{ msg }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endwith %}
+
+    <main class="main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>留言板管理員後台</p>
+    </footer>
+    <script src="{{ url_for('static', filename='site-toast.js') }}{% if cache_bust %}?v={{ cache_bust }}{% endif %}"></script>
+</body>
+</html>

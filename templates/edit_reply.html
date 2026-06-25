@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}編輯回覆 - 留言板{% endblock %}
+{% block content %}
+<div class="form-box">
+    <h2>編輯回覆</h2>
+    <p class="edit-reply-context">文章：<a href="{{ url_for('view_post', post_id=post.id) }}">{{ post.title }}</a></p>
+    <form method="post" action="{{ url_for('edit_reply', post_id=post.id, reply_id=reply.id) }}" class="reply-form">
+        <label for="mood">選擇心情</label>
+        <select id="mood" name="mood" class="reply-mood">
+            <option value="" {% if not reply.mood %}selected{% endif %}>不選</option>
+            <option value="開心" {% if reply.mood == '開心' %}selected{% endif %}>😊 開心</option>
+            <option value="難過" {% if reply.mood == '難過' %}selected{% endif %}>😢 難過</option>
+            <option value="生氣" {% if reply.mood == '生氣' %}selected{% endif %}>😠 生氣</option>
+            <option value="讚" {% if reply.mood == '讚' %}selected{% endif %}>👍 讚</option>
+            <option value="驚訝" {% if reply.mood == '驚訝' %}selected{% endif %}>😲 驚訝</option>
+        </select>
+        <label for="content">回覆內容</label>
+        <textarea id="content" name="content" rows="6" required placeholder="輸入回覆內容">{{ reply.content }}</textarea>
+        <div class="form-actions">
+            <button type="submit">儲存</button>
+            <a href="{{ url_for('view_post', post_id=post.id) }}#replies" class="btn btn-secondary">取消</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

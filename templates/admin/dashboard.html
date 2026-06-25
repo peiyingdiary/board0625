@@ -1,0 +1,39 @@
+{% extends "admin/base.html" %}
+{% block title %}儀表板 - 管理員後台{% endblock %}
+{% block content %}
+<h2>數據總覽</h2>
+<p class="admin-dashboard-desc">統計區間：近 7 日；成長幅度為本週與上週比較。</p>
+
+<div class="admin-stats">
+    <div class="admin-stat-card">
+        <div class="admin-stat-label">發文數</div>
+        <div class="admin-stat-total">總計 {{ stats.total_posts }} 篇</div>
+        <div class="admin-stat-new">近 7 日新增 <strong>{{ stats.new_posts_7 }}</strong> 篇</div>
+        <div class="admin-stat-growth {% if stats.growth_posts >= 0 %}growth-up{% else %}growth-down{% endif %}">
+            成長幅度 {{ '+' if stats.growth_posts >= 0 else '' }}{{ stats.growth_posts }}%
+        </div>
+    </div>
+    <div class="admin-stat-card">
+        <div class="admin-stat-label">留言數</div>
+        <div class="admin-stat-total">總計 {{ stats.total_replies }} 則</div>
+        <div class="admin-stat-new">近 7 日新增 <strong>{{ stats.new_replies_7 }}</strong> 則</div>
+        <div class="admin-stat-growth {% if stats.growth_replies >= 0 %}growth-up{% else %}growth-down{% endif %}">
+            成長幅度 {{ '+' if stats.growth_replies >= 0 else '' }}{{ stats.growth_replies }}%
+        </div>
+    </div>
+    <div class="admin-stat-card">
+        <div class="admin-stat-label">註冊人數</div>
+        <div class="admin-stat-total">總計 {{ stats.total_users }} 人</div>
+        <div class="admin-stat-new">近 7 日新增 <strong>{{ stats.new_users_7 }}</strong> 人</div>
+        <div class="admin-stat-growth {% if stats.growth_users >= 0 %}growth-up{% else %}growth-down{% endif %}">
+            成長幅度 {{ '+' if stats.growth_users >= 0 else '' }}{{ stats.growth_users }}%
+        </div>
+    </div>
+</div>
+
+<div class="admin-dashboard-links">
+    <a href="{{ url_for('admin_users') }}" class="btn btn-primary">使用者管理</a>
+    <a href="{{ url_for('admin_posts') }}" class="btn btn-primary">文章管理</a>
+    <a href="{{ url_for('admin_replies') }}" class="btn btn-primary">留言管理</a>
+</div>
+{% endblock %}

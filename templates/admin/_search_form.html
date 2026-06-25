@@ -1,0 +1,9 @@
+<form method="get" action="{{ search_action }}" class="search-form">
+    <input type="text" name="q" value="{{ search_q or '' }}" placeholder="搜尋關鍵字" class="search-input" />
+    <select name="search_in" class="search-select">
+        {% for value, label in search_options %}
+        <option value="{{ value }}" {{ 'selected' if search_in == value else '' }}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-search">搜尋</button>
+</form>

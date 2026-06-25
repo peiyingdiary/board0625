@@ -1,0 +1,46 @@
+{% extends "admin/base.html" %}
+{% block title %}使用者管理 - 管理員後台{% endblock %}
+{% block content %}
+<h2>使用者管理</h2>
+
+{% with search_action=url_for('admin_users'), search_options=[('username', '使用者名稱'), ('nickname', '暱稱')] %}
+{% include "admin/_search_form.html" %}
+{% endwith %}
+
+{% if not users %}
+<p class="empty-msg">{% if search_q %}沒有符合「{{ search_q }}」的使用者。{% else %}目前沒有使用者。{% endif %}</p>
+{% else %}
+<table class="admin-table">
+    <thead>
+        <tr>
+            <th>使用者名稱</th>
+            <th>註冊時間</th>
+            <th>是否為管理員</th>
+            <th>停權／啟用</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for u in users %}
+        <tr>
+            <td>{{ u.username }}</td>
+            <td>{{ u.created_at }}</td>
+            <td>{% if u.get('is_admin') %}是{% else %}否{% endif %}</td>
+            <td>
+                {% if u.get('id') == ADMIN_USER_ID or u.get('username') == ADMIN_USERNAME %}
+                    —（管理員不可停權）
+                {% else %}
+                    <form method="post" action="{{ url_for('admin_toggle_suspend', user_id=u.id) }}" style="display:inline;">
+                        {% if search_q %}
+                        <input type="hidden" name="q" value="{{ search_q }}">
+                        <input type="hidden" name="search_in" value="{{ search_in }}">
+                        {% endif %}
+                        <button type="submit">{{ '啟用' if u.get('suspended') else '停權' }}</button>
+                    </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+{% endblock %}

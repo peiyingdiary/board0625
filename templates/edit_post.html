@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}編輯文章 - 留言板{% endblock %}
+{% block content %}
+<div class="form-box">
+    <h2>編輯文章</h2>
+    <form method="post" action="{{ url_for('edit_post', post_id=post.id) }}" class="post-form">
+        <label for="title">標題</label>
+        <input type="text" id="title" name="title" required placeholder="輸入標題" value="{{ post.title }}">
+
+        <label for="content">內容</label>
+        <textarea id="content" name="content" rows="8" placeholder="輸入內容">{{ post.content }}</textarea>
+
+        <div class="form-actions">
+            <button type="submit">儲存</button>
+            <a href="{{ url_for('view_post', post_id=post.id) }}" class="btn btn-secondary">取消</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

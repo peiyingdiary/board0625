@@ -1,0 +1,38 @@
+{% extends "admin/base.html" %}
+{% block title %}文章管理 - 管理員後台{% endblock %}
+{% block content %}
+<h2>文章管理</h2>
+
+{% with search_action=url_for('admin_posts'), search_options=[('title', '標題'), ('content', '內容'), ('author', '作者')] %}
+{% include "admin/_search_form.html" %}
+{% endwith %}
+
+{% if not posts %}
+<p class="empty-msg">{% if search_q %}沒有符合「{{ search_q }}」的文章。{% else %}目前沒有文章。{% endif %}</p>
+{% else %}
+<table class="admin-table">
+    <thead>
+        <tr>
+            <th>標題</th>
+            <th>作者</th>
+            <th>發文時間</th>
+            <th>刪除</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for post in posts %}
+        <tr>
+            <td><a href="{{ url_for('view_post', post_id=post.id) }}">{{ post.title }}</a></td>
+            <td>{{ post.author_name }}</td>
+            <td>{{ post.created_at }}</td>
+            <td>
+                <form method="post" action="{{ url_for('delete_post', post_id=post.id) }}" style="display:inline;" onsubmit="return confirm('確定要刪除此文章嗎？');">
+                    <button type="submit">刪除</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+{% endblock %}

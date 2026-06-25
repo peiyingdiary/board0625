@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}首頁 - 留言板{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>所有發文</h2>
+    {% if session.get('user_id') %}
+        <a href="{{ url_for('new_post') }}" class="btn btn-primary">發表新文章</a>
+    {% endif %}
+</div>
+
+<form method="get" action="{{ url_for('index') }}" class="search-form">
+    <input type="text" name="q" value="{{ search_q or '' }}" placeholder="搜尋關鍵字" class="search-input" />
+    <select name="search_in" class="search-select">
+        <option value="title" {{ 'selected' if search_in == 'title' else '' }}>標題</option>
+        <option value="content" {{ 'selected' if search_in == 'content' else '' }}>內容</option>
+        <option value="author" {{ 'selected' if search_in == 'author' else '' }}>作者</option>
+    </select>
+    <button type="submit" class="btn btn-search">搜尋</button>
+</form>
+
+{% if not posts %}
+    <p class="empty-msg">{% if search_q %}沒有符合「{{ search_q }}」的發文。{% else %}目前還沒有任何發文，登入後即可發文。{% endif %}</p>
+{% else %}
+    <ul class="post-list">
+        {% for post in posts %}
+        <li class="post-item">
+            <a href="{{ url_for('view_post', post_id=post.id) }}" class="post-title">{{ post.title }}</a>
+            <div class="post-meta">
+                <span class="author">{{ post.author_name }}</span>
+                <span class="date">{{ post.created_at[:16].replace('T', ' ') }}</span>
+                <span class="reply-count">{{ post.replies|length }} 則回覆</span>
+                <span class="like-count">{{ post.likes|length }} 讚</span>
+            </div>
+            <p class="post-preview">{{ post.content[:100] }}{% if post.content|length > 100 %}...{% endif %}</p>
+            <div class="post-actions">
+                <a href="{{ url_for('view_post', post_id=post.id) }}#replies" class="btn btn-reply">💬 回覆</a>
+                {% if session.get('user_id') %}
+                <form method="post" action="{{ url_for('toggle_like', post_id=post.id) }}" class="like-form">
+                    <button type="submit" class="btn-like {{ 'liked' if session.get('user_id') in post.likes else '' }}">
+                        {{ '👍 收回讚' if session.get('user_id') in post.likes else '👍 按讚' }}
+                    </button>
+                </form>
+                {% if is_admin or post.author_id == session.get('user_id') %}
+                <form method="post" action="{{ url_for('delete_post', post_id=post.id) }}" class="delete-form" onsubmit="return confirm('確定要刪除這篇文章嗎？');">
+                    <button type="submit" class="btn-delete">刪除文章</button>
+                </form>
+                {% endif %}
+                {% endif %}
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+
+    {% if pagination and pagination.pages > 1 %}
+    <nav class="pagination" aria-label="文章分頁">
+        <span class="pagination-info">第 {{ ((pagination.page - 1) * pagination.per_page) + 1 }}-{{ [pagination.page * pagination.per_page, pagination.total]|min }} 筆，共 {{ pagination.total }} 筆</span>
+        <div class="pagination-links">
+            {% if pagination.has_prev %}
+            <a href="{{ url_for('index', page=pagination.prev_num, q=search_q, search_in=search_in) }}" class="pagination-link">上一頁</a>
+            {% endif %}
+            {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if p %}
+                    {% if p == pagination.page %}
+                    <span class="pagination-current">{{ p }}</span>
+                    {% else %}
+                    <a href="{{ url_for('index', page=p, q=search_q, search_in=search_in) }}" class="pagination-link">{{ p }}</a>
+                    {% endif %}
+                {% else %}
+                    <span class="pagination-ellipsis">…</span>
+                {% endif %}
+            {% endfor %}
+            {% if pagination.has_next %}
+            <a href="{{ url_for('index', page=pagination.next_num, q=search_q, search_in=search_in) }}" class="pagination-link">下一頁</a>
+            {% endif %}
+        </div>
+    </nav>
+    {% endif %}
+{% endif %}
+{% endblock %}

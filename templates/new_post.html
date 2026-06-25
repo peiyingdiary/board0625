@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}發表新文章 - 留言板{% endblock %}
+{% block content %}
+<div class="form-box">
+    <h2>發表新文章</h2>
+    <form method="post" action="{{ url_for('new_post') }}" class="post-form">
+        <label for="title">標題</label>
+        <input type="text" id="title" name="title" required placeholder="輸入標題">
+
+        <label for="content">內容</label>
+        <textarea id="content" name="content" rows="8" placeholder="輸入內容"></textarea>
+
+        <div class="form-actions">
+            <button type="submit">發送</button>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">取消</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

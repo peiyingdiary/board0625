@@ -1,0 +1,40 @@
+{% extends "admin/base.html" %}
+{% block title %}留言管理 - 管理員後台{% endblock %}
+{% block content %}
+<h2>留言管理</h2>
+
+{% with search_action=url_for('admin_replies'), search_options=[('content', '留言內容'), ('author', '作者'), ('post_title', '所屬文章')] %}
+{% include "admin/_search_form.html" %}
+{% endwith %}
+
+{% if not replies_flat %}
+<p class="empty-msg">{% if search_q %}沒有符合「{{ search_q }}」的留言。{% else %}目前沒有留言。{% endif %}</p>
+{% else %}
+<table class="admin-table">
+    <thead>
+        <tr>
+            <th>留言內容</th>
+            <th>作者</th>
+            <th>所屬文章</th>
+            <th>時間</th>
+            <th>刪除</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in replies_flat %}
+        <tr>
+            <td>{{ item.reply.content }}</td>
+            <td>{{ item.reply.author_name }}</td>
+            <td><a href="{{ url_for('view_post', post_id=item.post_id) }}">{{ item.post_title }}</a></td>
+            <td>{{ item.reply.created_at }}</td>
+            <td>
+                <form method="post" action="{{ url_for('delete_reply', post_id=item.post_id, reply_id=item.reply.id) }}" style="display:inline;" onsubmit="return confirm('確定要刪除此留言嗎？');">
+                    <button type="submit">刪除</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+{% endblock %}

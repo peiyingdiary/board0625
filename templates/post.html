@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} - 留言板{% endblock %}
+{% block content %}
+<article class="post-detail">
+    <a href="{{ url_for('index') }}" class="back-link">← 返回列表</a>
+    <h2 class="post-detail-title">{{ post.title }}</h2>
+    <div class="post-meta">
+        <span class="author">{{ post.author_name }}</span>
+        <span class="date">{{ post.created_at[:16].replace('T', ' ') }}</span>
+        <span class="like-count">{{ post.likes|length }} 讚</span>
+    </div>
+    <div class="post-content">{{ post.content }}</div>
+    <div class="post-actions">
+        {% if session.get('user_id') %}
+        <form method="post" action="{{ url_for('toggle_like', post_id=post.id) }}" class="like-form">
+            <button type="submit" class="btn-like {{ 'liked' if session.get('user_id') in post.likes else '' }}">
+                {{ '👍 收回讚' if session.get('user_id') in post.likes else '👍 按讚' }}
+            </button>
+        </form>
+        {% if is_admin or post.author_id == session.get('user_id') %}
+        <a href="{{ url_for('edit_post', post_id=post.id) }}" class="btn btn-edit">編輯文章</a>
+        <form method="post" action="{{ url_for('delete_post', post_id=post.id) }}" class="delete-form" onsubmit="return confirm('確定要刪除這篇文章嗎？');">
+            <button type="submit" class="btn-delete">刪除文章</button>
+        </form>
+        {% endif %}
+        {% endif %}
+    </div>
+</article>
+
+<section id="replies" class="replies">
+    <h3>回覆 ({{ post.replies|length }})</h3>
+
+    {% if session.get('user_id') %}
+    <form method="post" action="{{ url_for('view_post', post_id=post.id) }}" class="reply-form">
+        <label for="mood">選擇心情</label>
+        <select id="mood" name="mood" class="reply-mood">
+            <option value="">不選</option>
+            <option value="開心">😊 開心</option>
+            <option value="難過">😢 難過</option>
+            <option value="生氣">😠 生氣</option>
+            <option value="讚">👍 讚</option>
+            <option value="驚訝">😲 驚訝</option>
+        </select>
+        <textarea name="content" rows="4" required placeholder="輸入回覆內容"></textarea>
+        <button type="submit">送出回覆</button>
+    </form>
+    {% else %}
+    <p class="login-prompt">請先 <a href="{{ url_for('login') }}">登入</a> 後才能回覆。</p>
+    {% endif %}
+
+    <ul class="reply-list">
+        {% for reply in post.replies %}
+        <li class="reply-item">
+            <div class="reply-meta">
+                <span class="author">{{ reply.author_name }}</span>
+                <span class="date">{{ reply.created_at[:16].replace('T', ' ') }}</span>
+                {% if reply.get('mood') and mood_emoji.get(reply.mood) %}<span class="reply-mood-tag" title="{{ reply.mood }}">{{ mood_emoji[reply.mood] }}</span>{% endif %}
+                {% if is_admin or reply.author_id == session.get('user_id') %}
+                <a href="{{ url_for('edit_reply', post_id=post.id, reply_id=reply.id) }}" class="btn-edit-small">編輯</a>
+                <form method="post" action="{{ url_for('delete_reply', post_id=post.id, reply_id=reply.id) }}" class="delete-reply-form" onsubmit="return confirm('確定要刪除這則回覆嗎？');">
+                    <button type="submit" class="btn-delete-small">刪除</button>
+                </form>
+                {% endif %}
+            </div>
+            <p class="reply-content">{{ reply.content }}</p>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "admin/base.html" %}
+{% block title %}調整文章順序 - 管理員後台{% endblock %}
+{% block content %}
+<h2>調整文章順序</h2>
+<p class="admin-hint">此順序即為首頁與文章列表的顯示順序。使用「上移／下移」調整後會立即生效。</p>
+<table class="admin-table">
+    <thead>
+        <tr>
+            <th>順序</th>
+            <th>標題</th>
+            <th>作者</th>
+            <th>發文時間</th>
+            <th>調整</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for post in posts %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td><a href="{{ url_for('view_post', post_id=post.id) }}">{{ post.title }}</a></td>
+            <td>{{ post.author_name }}</td>
+            <td>{{ post.created_at[:19].replace('T', ' ') if post.created_at else '' }}</td>
+            <td>
+                <form method="post" action="{{ url_for('admin_post_move_up', post_id=post.id) }}" style="display:inline;">
+                    <button type="submit" class="btn-move">↑ 上移</button>
+                </form>
+                <form method="post" action="{{ url_for('admin_post_move_down', post_id=post.id) }}" style="display:inline;">
+                    <button type="submit" class="btn-move">↓ 下移</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<p><a href="{{ url_for('admin_posts') }}" class="btn btn-secondary">返回文章管理</a></p>
+{% endblock %}

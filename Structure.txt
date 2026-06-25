@@ -1,0 +1,37 @@
+board/
+├── app.py                    # Flask 後端主程式（路由、日誌、驗證、登入、發文/回覆/按讚、編輯/刪除、管理員後台）
+├── database.py               # Flask-SQLAlchemy 實例 (db)，供 app 與 models 共用
+├── models.py                 # ORM：User、Post、Reply、Like（需在 db.init_app 之後載入）
+├── requirements.txt          # Python 依賴（Flask、flask-sqlalchemy、psycopg2-binary）
+├── Structure.txt             # 專案結構說明（本檔）
+├── MANUAL_STEPS.md           # 手動步驟說明（若需）
+│
+├── .vscode/
+│   └── launch.json           # Cursor/VS Code 偵錯設定（F5 啟動）
+│
+├── .instance/
+│   └── board_dev.db          # SQLite 資料庫
+│
+├── static/                   # 靜態資源
+│   └── style.css             # 全站樣式（含 .admin-table 後台表格）
+│
+├── templates/                # Jinja2 頁面模板
+│   ├── base.html             # 共用版型（頂部、導覽、管理者頁面連結、flash、footer）
+│   ├── index.html            # 首頁（文章列表、搜尋、分頁、按讚、回覆連結、管理員刪除）
+│   ├── login.html            # 登入頁（停權帳號無法登入）
+│   ├── register.html         # 註冊頁（帳號、暱稱、密碼；含驗證）
+│   ├── new_post.html         # 發表新文章
+│   ├── post.html             # 單篇文章與回覆區（心情、回覆、刪除回覆）
+│   ├── edit_post.html        # 編輯文章（作者或管理員）
+│   ├── edit_reply.html       # 編輯回覆（作者或管理員）
+│   └── admin/                # 管理員後台（/admin，需 @admin_required）
+│       ├── base.html         # 後台版型（儀表板、使用者/文章/留言管理、返回留言板）
+│       ├── dashboard.html   # 儀表板（發文/留言/註冊數、近七日成長）
+│       ├── users.html        # 使用者管理（列表、停權/啟用，管理員不可停權）
+│       ├── posts.html        # 文章管理（列表、連結至前台、刪除）
+│       ├── posts_reorder.html # 文章排序（上移/下移）
+│       └── replies.html      # 留言管理（彙整所有回覆、所屬文章、刪除）
+│
+├── venv/                     # Python 虛擬環境（本機建立，不納入版控）
+│   └── ...
+
